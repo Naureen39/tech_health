@@ -154,7 +154,7 @@ class QuickAppointmentForm(forms.Form):
             )
         )
         
-        appointment = Appointment.objects.create(
+        appointment = Appointment(
             client=client,
             provider=self.cleaned_data['provider'],
             appointment_time=appointment_datetime,
@@ -162,5 +162,9 @@ class QuickAppointmentForm(forms.Form):
             notes=self.cleaned_data['notes'],
             location=self.cleaned_data['location']
         )
+        
+        # Call model's clean method for additional validation
+        appointment.clean()
+        appointment.save()
         
         return appointment

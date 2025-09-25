@@ -1,8 +1,15 @@
 from django.db import models
-from django.core.validators import MinValueValidator
-from datetime import datetime, timedelta
+from django.core.validators import MinValueValidator, MaxValueValidator
+from datetime import datetime, timedelta, time
 from .provider import Provider
 from .client import Client
+from ..validators import (
+    validate_future_datetime,
+    validate_business_hours,
+    validate_duration_range,
+    validate_appointment_advance_booking,
+    validate_appointment_minimum_advance
+)
 
 
 class Appointment(models.Model):
@@ -18,10 +25,23 @@ class Appointment(models.Model):
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name='appointments')
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='appointments')
     
-    appointment_time = models.DateTimeField()
+    appointment_time = models.DateTimeField(
+        validators=[
+            validate_future_datetime,
+            validate_business_hours,
+            validate_appointment_advance_booking,
+            validate_appointment_minimum_advance
+        ],
+        help_text="Appointment must be in the future, during business hours (8 AM - 6 PM), and booked with 2 hours to 6 months advance notice."
+    )
     duration_minutes = models.PositiveIntegerField(
-        default=60,
-        validators=[MinValueValidator(15)]
+        default=30,
+        validators=[
+            MinValueValidator(15),
+            MaxValueValidator(240),
+            validate_duration_range
+        ],
+        help_text="Duration must be between 15 and 240 minutes."
     )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled')
     
@@ -64,6 +84,36 @@ class Appointment(models.Model):
         self.status = 'completed'
         self.completed_at = datetime.now()
         self.save()
+
+    def clean(self):
+        """Custom model validation"""
+        from django.core.exceptions import ValidationError
+        
+        # Validate appointment slot availability
+        if self.provider and self.appointment_time:
+            from ..validators import validate_appointment_slot
+            try:
+                validate_appointment_slot(
+                    self.appointment_time, 
+                    self.provider, 
+                    self.id
+                )
+            except ValidationError as e:
+                raise ValidationError({'appointment_time': e})
+        
+        # Validate appointment doesn't conflict with provider's working hours
+        if self.appointment_time and self.provider:
+            appointment_date = self.appointment_time.date()
+            # You could add provider-specific working hours validation here
+            # For now, we rely on the business_hours validator
+        
+        # Validate appointment end time doesn't exceed business hours
+        if self.appointment_time and self.duration_minutes:
+            end_time = self.appointment_time + timedelta(minutes=self.duration_minutes)
+            if end_time.time() > time(18, 0):  # 6:00 PM
+                raise ValidationError({
+                    'duration_minutes': 'Appointment end time cannot exceed 6:00 PM.'
+                })
 
     def can_be_cancelled(self):
         """Check if appointment can be cancelled (e.g., not in the past, not already cancelled)"""
