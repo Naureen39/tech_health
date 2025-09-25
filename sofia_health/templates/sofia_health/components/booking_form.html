@@ -28,8 +28,9 @@
         
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label for="{{ form.client_phone.id_for_label }}" class="form-label">Phone</label>
+                <label for="{{ form.client_phone.id_for_label }}" class="form-label">Phone <small class="text-muted">(Optional)</small></label>
                 {{ form.client_phone }}
+                <small class="form-text text-muted">Example: +1 (555) 123-4567 or 555-123-4567</small>
                 {% if form.client_phone.errors %}
                     <div class="text-danger">{{ form.client_phone.errors }}</div>
                 {% endif %}
@@ -54,6 +55,7 @@
             <div class="col-md-6 mb-3">
                 <label for="{{ form.appointment_time.id_for_label }}" class="form-label required-field">{{ time_label }}</label>
                 {{ form.appointment_time }}
+                <small class="form-text text-muted">Select from available time slots</small>
                 {% if form.appointment_time.errors %}
                     <div class="text-danger">{{ form.appointment_time.errors }}</div>
                 {% endif %}
@@ -69,7 +71,7 @@
                 {% endif %}
             </div>
             <div class="col-md-6 mb-3">
-                <label for="{{ form.location.id_for_label }}" class="form-label">{{ location_label }}</label>
+                <label for="{{ form.location.id_for_label }}" class="form-label">{{ location_label }} <small class="text-muted">(Optional)</small></label>
                 {{ form.location }}
                 {% if form.location.errors %}
                     <div class="text-danger">{{ form.location.errors }}</div>
@@ -78,7 +80,7 @@
         </div>
         
         <div class="mb-3">
-            <label for="{{ form.notes.id_for_label }}" class="form-label">{{ notes_label }}</label>
+            <label for="{{ form.notes.id_for_label }}" class="form-label">{{ notes_label }} <small class="text-muted">(Optional)</small></label>
             {{ form.notes }}
             {% if form.notes.errors %}
                 <div class="text-danger">{{ form.notes.errors }}</div>
@@ -122,16 +124,5 @@
     {% endfor %}
 {% endif %}
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('{{ form_id }}');
-    const submitBtn = document.getElementById('submitBtn');
-    const btnText = submitBtn.querySelector('.btn-text');
-    
-    form.addEventListener('submit', function() {
-        submitBtn.classList.add('loading');
-        btnText.textContent = 'Processing...';
-        submitBtn.disabled = true;
-    });
-});
-</script>
+<!-- Include validation script -->
+<script src="{% static 'sofia_health/js/validation.js' %}"></script>

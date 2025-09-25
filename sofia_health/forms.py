@@ -6,6 +6,7 @@ from .models import Client, Doctor, Appointment
 
 class QuickAppointmentForm(forms.Form):
     """Quick appointment form for new clients"""
+    
     client_name = forms.CharField(
         max_length=100,
         widget=forms.TextInput(attrs={
@@ -38,21 +39,45 @@ class QuickAppointmentForm(forms.Form):
             'type': 'date'
         })
     )
-    appointment_time = forms.TimeField(
-        widget=forms.TimeInput(attrs={
+    appointment_time = forms.ChoiceField(
+        choices=[],
+        widget=forms.Select(attrs={
             'class': 'form-control',
-            'type': 'time'
+            'id': 'appointment_time'
         })
     )
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['appointment_time'].choices = self.get_time_slots()
+    
+    def get_time_slots(self):
+        """Generate available time slots for business hours"""
+        from datetime import time
+        
+        time_slots = []
+        
+        # Business hours: 8 AM to 6 PM, 30-minute intervals
+        start_hour = 8
+        end_hour = 18
+        
+        for hour in range(start_hour, end_hour):
+            for minute in [0, 30]:
+                slot_time = time(hour, minute)
+                time_display = slot_time.strftime('%I:%M %p')
+                time_slots.append((slot_time.isoformat(), time_display))
+        
+        return time_slots
     duration_minutes = forms.IntegerField(
-        initial=60,
+        initial=30,
         min_value=15,
         max_value=240,
         widget=forms.NumberInput(attrs={
             'class': 'form-control',
             'min': '15',
             'max': '240',
-            'step': '15'
+            'step': '15',
+            'placeholder': '30'
         })
     )
     notes = forms.CharField(
@@ -72,6 +97,7 @@ class QuickAppointmentForm(forms.Form):
         })
     )
 
+
     def clean_appointment_date(self):
         date = self.cleaned_data.get('appointment_date')
         if date and date < timezone.now().date():
@@ -85,8 +111,12 @@ class QuickAppointmentForm(forms.Form):
         appointment_time = cleaned_data.get('appointment_time')
         
         if provider and appointment_date and appointment_time:
+            # Parse the selected time slot (ISO format)
+            from datetime import time
+            selected_time = time.fromisoformat(appointment_time)
+            
             appointment_datetime = timezone.make_aware(
-                datetime.combine(appointment_date, appointment_time)
+                datetime.combine(appointment_date, selected_time)
             )
             
             if appointment_datetime <= timezone.now():
@@ -113,10 +143,14 @@ class QuickAppointmentForm(forms.Form):
             }
         )
         
+        # Parse the selected time slot (ISO format)
+        from datetime import time
+        selected_time = time.fromisoformat(self.cleaned_data['appointment_time'])
+        
         appointment_datetime = timezone.make_aware(
             datetime.combine(
                 self.cleaned_data['appointment_date'],
-                self.cleaned_data['appointment_time']
+                selected_time
             )
         )
         

@@ -139,7 +139,6 @@ media/
 
 # Static files (if you collect them)
 staticfiles/
-static/
 
 # Environment variables
 .env
