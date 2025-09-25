@@ -32,7 +32,7 @@ class Appointment(models.Model):
             validate_appointment_advance_booking,
             validate_appointment_minimum_advance
         ],
-        help_text="Appointment must be in the future, during business hours (8 AM - 6 PM), and booked with 2 hours to 6 months advance notice."
+        help_text="Appointment must be for tomorrow or later, during business hours (8 AM - 6 PM), and booked with 1 hour to 6 months advance notice."
     )
     duration_minutes = models.PositiveIntegerField(
         default=30,

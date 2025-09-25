@@ -22,9 +22,12 @@ class BookingFormValidator {
     }
     
     setupValidation() {
-=        if (this.dateInput) {
-            const today = new Date().toISOString().split('T')[0];
-            this.dateInput.setAttribute('min', today);
+        // Set minimum date to tomorrow
+        if (this.dateInput) {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowString = tomorrow.toISOString().split('T')[0];
+            this.dateInput.setAttribute('min', tomorrowString);
         }
     }
     
@@ -45,8 +48,8 @@ class BookingFormValidator {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         
-        if (selectedDate < today) {
-            this.showFieldError(this.dateInput, 'Date cannot be in the past');
+        if (selectedDate <= today) {
+            this.showFieldError(this.dateInput, 'Appointments can only be booked for tomorrow and onwards');
             return false;
         }
         this.clearFieldError(this.dateInput);
@@ -61,19 +64,6 @@ class BookingFormValidator {
         if (!selectedValue) {
             this.showFieldError(this.timeSelect, 'Please select a time');
             return false;
-        }
-        
-=        if (this.dateInput && this.dateInput.value) {
-            const selectedDate = new Date(this.dateInput.value);
-            const selectedTime = selectedValue.split(':');
-            const selectedDateTime = new Date(selectedDate);
-            selectedDateTime.setHours(parseInt(selectedTime[0]), parseInt(selectedTime[1]), 0, 0);
-            
-            const now = new Date();
-            if (selectedDateTime <= now) {
-                this.showFieldError(this.timeSelect, 'Selected time is in the past');
-                return false;
-            }
         }
         
         this.clearFieldError(this.timeSelect);
@@ -113,7 +103,7 @@ class BookingFormValidator {
         
         const duration = parseInt(this.durationInput.value);
         
-=        if (!duration || duration === 0) {
+        if (!duration || duration === 0) {
             this.durationInput.value = 30;
             this.clearFieldError(this.durationInput);
             return true;

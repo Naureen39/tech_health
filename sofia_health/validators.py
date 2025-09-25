@@ -10,14 +10,19 @@ from datetime import datetime, time
 
 def validate_future_datetime(value):
     """
-    Validates that the datetime is in the future.
+    Validates that the datetime is in the future (tomorrow or later).
     Generic validator that can be used for any datetime field.
     """
-    if value and value <= timezone.now():
-        raise ValidationError(
-            'The appointment time must be in the future.',
-            code='past_datetime'
-        )
+    if value:
+        # Check if the date is today or in the past
+        today = timezone.now().date()
+        appointment_date = value.date()
+        
+        if appointment_date <= today:
+            raise ValidationError(
+                'Appointments can only be booked for tomorrow and onwards.',
+                code='past_datetime'
+            )
 
 
 def validate_business_hours(value):
@@ -144,16 +149,16 @@ def validate_appointment_advance_booking(value):
 
 def validate_appointment_minimum_advance(value):
     """
-    Validates that appointments are booked with minimum advance notice (2 hours).
+    Validates that appointments are booked with minimum advance notice (1 hour).
     Generic validator for appointment scheduling.
     """
     if not value:
         return
         
-    min_advance = timezone.now() + timezone.timedelta(hours=2)
+    min_advance = timezone.now() + timezone.timedelta(hours=1)
     
     if value < min_advance:
         raise ValidationError(
-            'Appointments must be booked at least 2 hours in advance.',
+            'Appointments must be booked at least 1 hour in advance.',
             code='insufficient_advance'
         )
