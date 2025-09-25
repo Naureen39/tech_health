@@ -1,0 +1,137 @@
+{% load static %}
+{% with submit_text=submit_text|default:"Book Now" provider_label=provider_label|default:"Service Provider" show_title=show_title|default:True form_id=form_id|default:"bookingForm" booking_name=booking_name|default:"booking" date_label=date_label|default:"Date" time_label=time_label|default:"Time" duration_label=duration_label|default:"Duration (minutes)" location_label=location_label|default:"Location" notes_label=notes_label|default:"Notes" %}
+
+<div class="booking-form">
+    {% if show_title and form_title %}
+        <h4 class="text-center mb-4 text-gradient">{{ form_title }}</h4>
+    {% endif %}
+    
+    <form method="post" id="{{ form_id }}">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.client_name.id_for_label }}" class="form-label required-field">Full Name</label>
+                {{ form.client_name }}
+                {% if form.client_name.errors %}
+                    <div class="text-danger">{{ form.client_name.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.client_email.id_for_label }}" class="form-label required-field">Email</label>
+                {{ form.client_email }}
+                {% if form.client_email.errors %}
+                    <div class="text-danger">{{ form.client_email.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.client_phone.id_for_label }}" class="form-label">Phone</label>
+                {{ form.client_phone }}
+                {% if form.client_phone.errors %}
+                    <div class="text-danger">{{ form.client_phone.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.provider.id_for_label }}" class="form-label required-field">{{ provider_label }}</label>
+                {{ form.provider }}
+                {% if form.provider.errors %}
+                    <div class="text-danger">{{ form.provider.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.appointment_date.id_for_label }}" class="form-label required-field">{{ date_label }}</label>
+                {{ form.appointment_date }}
+                {% if form.appointment_date.errors %}
+                    <div class="text-danger">{{ form.appointment_date.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.appointment_time.id_for_label }}" class="form-label required-field">{{ time_label }}</label>
+                {{ form.appointment_time }}
+                {% if form.appointment_time.errors %}
+                    <div class="text-danger">{{ form.appointment_time.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.duration_minutes.id_for_label }}" class="form-label">{{ duration_label }}</label>
+                {{ form.duration_minutes }}
+                {% if form.duration_minutes.errors %}
+                    <div class="text-danger">{{ form.duration_minutes.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="{{ form.location.id_for_label }}" class="form-label">{{ location_label }}</label>
+                {{ form.location }}
+                {% if form.location.errors %}
+                    <div class="text-danger">{{ form.location.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="{{ form.notes.id_for_label }}" class="form-label">{{ notes_label }}</label>
+            {{ form.notes }}
+            {% if form.notes.errors %}
+                <div class="text-danger">{{ form.notes.errors }}</div>
+            {% endif %}
+        </div>
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                <span class="btn-text">{{ submit_text }}</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endwith %}
+
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'success' %}
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(function() {
+                    const form = document.getElementById('{{ form_id }}');
+                    const submitBtn = document.getElementById('submitBtn');
+                    const btnText = submitBtn.querySelector('.btn-text');
+                    
+                    form.reset();
+                    submitBtn.classList.remove('loading');
+                    btnText.textContent = '{{ submit_text }}';
+                    submitBtn.disabled = false;
+                }, 2000);
+            });
+            </script>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('{{ form_id }}');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    
+    form.addEventListener('submit', function() {
+        submitBtn.classList.add('loading');
+        btnText.textContent = 'Processing...';
+        submitBtn.disabled = true;
+    });
+});
+</script>

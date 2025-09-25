@@ -16,12 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from django.http import HttpResponse
-
-def home(request):
-    return HttpResponse("<h1>Welcome to Django!</h1><p>This is a basic Django app.</p>")
+from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home, name='home'),
+    path('', views.home, name='home'),
+    path('book-appointment/', views.book_appointment, name='book-appointment'),
 ]

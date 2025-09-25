@@ -1,0 +1,24 @@
+{% extends 'sofia_health/base.html' %}
+
+{% block title %}Book Appointment - Sofia Health{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">Book Your Appointment</h1>
+        <p class="lead">Schedule your healthcare appointment with our qualified professionals</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="form-container">
+                <h3 class="text-center mb-4 text-gradient">Appointment Booking</h3>
+                
+                {% include 'sofia_health/components/booking_form.html' with form_title="Book Your Appointment" submit_text="Book Appointment" form_id="bookAppointmentForm" booking_name="appointment" provider_label="Doctor" date_label="Appointment Date" time_label="Appointment Time" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
