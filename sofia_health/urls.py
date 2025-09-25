@@ -1,5 +1,5 @@
 """
-URL configuration for sofia-health project.
+URL configuration for sofia_health project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/4.2/topics/http/urls/
