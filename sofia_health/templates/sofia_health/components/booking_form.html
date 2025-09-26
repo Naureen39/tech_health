@@ -6,8 +6,7 @@
         <h4 class="text-center mb-4 text-gradient">{{ form_title }}</h4>
     {% endif %}
     
-    <form method="post" id="{{ form_id }}">
-        {% csrf_token %}
+    <form id="{{ form_id }}" class="api-booking-form">
         
         <div class="row">
             <div class="col-md-6 mb-3">
@@ -124,5 +123,6 @@
     {% endfor %}
 {% endif %}
 
-<!-- Include validation script -->
 <script src="{% static 'sofia_health/js/validation.js' %}"></script>
+<script src="{% static 'sofia_health/js/api/appointment_service.js' %}"></script>
+<script src="{% static 'sofia_health/js/api/form_handler.js' %}"></script>

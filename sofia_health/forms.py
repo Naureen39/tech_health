@@ -36,7 +36,8 @@ class QuickAppointmentForm(forms.Form):
     appointment_date = forms.DateField(
         widget=forms.DateInput(attrs={
             'class': 'form-control',
-            'type': 'date'
+            'type': 'date',
+            'min': (timezone.now().date() + timedelta(days=1)).isoformat()
         })
     )
     appointment_time = forms.ChoiceField(
@@ -100,8 +101,9 @@ class QuickAppointmentForm(forms.Form):
 
     def clean_appointment_date(self):
         date = self.cleaned_data.get('appointment_date')
-        if date and date < timezone.now().date():
-            raise forms.ValidationError("Appointment date must be in the future.")
+        today = timezone.now().date()
+        if date and date <= today:
+            raise forms.ValidationError("Appointment date must be for tomorrow or later.")
         return date
 
     def clean(self):

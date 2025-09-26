@@ -194,9 +194,9 @@ class BookingFormValidator {
 document.addEventListener('DOMContentLoaded', function() {
     const bookingForms = document.querySelectorAll('.booking-form');
     bookingForms.forEach(form => {
-        const formId = form.querySelector('form')?.id;
-        if (formId) {
-            new BookingFormValidator(formId);
+        const formElement = form.querySelector('form');
+        if (formElement && !formElement.classList.contains('api-booking-form')) {
+            new BookingFormValidator(formElement.id);
         }
     });
 });
