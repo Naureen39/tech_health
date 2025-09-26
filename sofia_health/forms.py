@@ -34,6 +34,7 @@ class QuickAppointmentForm(forms.Form):
         widget=forms.Select(attrs={'class': 'form-control'})
     )
     appointment_date = forms.DateField(
+        initial=(timezone.now().date() + timedelta(days=1)),
         widget=forms.DateInput(attrs={
             'class': 'form-control',
             'type': 'date',

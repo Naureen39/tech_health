@@ -14,8 +14,8 @@ class AppointmentFormHandler {
 
     initializeForm() {
         this.form.addEventListener('submit', (e) => this.handleSubmit(e));
-        this.loadProviders();
         this.setupDateInput();
+        this.loadProviders();
         
         const providerSelect = this.form.querySelector('select[name="provider"]');
         const dateInput = this.form.querySelector('input[name="appointment_date"]');
@@ -32,10 +32,11 @@ class AppointmentFormHandler {
     setupDateInput() {
         const dateInput = this.form.querySelector('input[name="appointment_date"]');
         if (dateInput) {
-=            const tomorrow = new Date();
+            const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowString = tomorrow.toISOString().split('T')[0];
             dateInput.setAttribute('min', tomorrowString);
+            dateInput.value = tomorrowString;
         }
     }
 
@@ -46,14 +47,25 @@ class AppointmentFormHandler {
         const response = await this.apiService.getProviders();
         
         if (response.success) {
-            providerSelect.innerHTML = '<option value="">Select a provider...</option>';
+            providerSelect.innerHTML = '';
             
-            response.data.data.forEach(provider => {
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Select a provider...';
+            providerSelect.appendChild(defaultOption);
+            
+            response.data.data.forEach((provider, index) => {
                 const option = document.createElement('option');
                 option.value = provider.id;
                 option.textContent = `${provider.name} - ${provider.specialty}`;
                 providerSelect.appendChild(option);
             });
+            
+            if (response.data.data.length > 0) {
+                providerSelect.value = response.data.data[0].id;
+            }
+            
+            this.loadTimeSlots();
         } else {
             this.showError('Failed to load providers. Please refresh the page.');
         }
@@ -254,8 +266,11 @@ class AppointmentFormHandler {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Form handler script loaded');
     const bookingForms = document.querySelectorAll('.api-booking-form');
+    console.log('Found forms:', bookingForms.length);
     bookingForms.forEach(form => {
+        console.log('Initializing form:', form.id);
         new AppointmentFormHandler(form.id);
     });
 });
