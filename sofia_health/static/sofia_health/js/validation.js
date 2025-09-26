@@ -196,7 +196,10 @@ document.addEventListener('DOMContentLoaded', function() {
     bookingForms.forEach(form => {
         const formElement = form.querySelector('form');
         if (formElement && !formElement.classList.contains('api-booking-form')) {
+            console.log('Initializing validation for form:', formElement.id);
             new BookingFormValidator(formElement.id);
+        } else {
+            console.log('Skipping validation for API form:', formElement?.id);
         }
     });
 });

@@ -1,0 +1,444 @@
+{% extends 'sofia_health/base.html' %}
+{% load static %}
+
+{% block title %}Payment - Sofia Health{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'sofia_health/css/payment.css' %}?v={{ timestamp|default:'1' }}">
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">Complete Your Payment</h1>
+        <p class="lead">Secure payment processing for your healthcare appointment</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+            <div class="form-container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Appointment Details</h4>
+                        <div class="appointment-summary">
+                            <p><strong>Doctor:</strong> <span id="doctor-name">-</span></p>
+                            <p><strong>Date:</strong> <span id="appointment-date">-</span></p>
+                            <p><strong>Time:</strong> <span id="appointment-time">-</span></p>
+                            <p><strong>Duration:</strong> <span id="appointment-duration">-</span> minutes</p>
+                            <p><strong>Location:</strong> <span id="appointment-location">-</span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4>Payment Information</h4>
+                        <div class="payment-summary">
+                            <p><strong>Consultation Fee:</strong> $<span id="consultation-fee">50.00</span></p>
+                            <p><strong>Processing Fee:</strong> $<span id="processing-fee">0.00</span></p>
+                            <hr>
+                            <p><strong>Total Amount:</strong> $<span id="total-amount">50.90</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="paymentForm" class="payment-form" data-use-checkout="true" data-show-payment-form="false">
+
+                    <!-- Hidden fields for appointment data -->
+                    <input type="hidden" name="client_name" id="client_name">
+                    <input type="hidden" name="client_email" id="client_email">
+                    <input type="hidden" name="client_phone" id="client_phone">
+                    <input type="hidden" name="provider" id="provider">
+                    <input type="hidden" name="appointment_date" id="appointment_date_input">
+                    <input type="hidden" name="appointment_time" id="appointment_time_input">
+                    <input type="hidden" name="duration_minutes" id="duration_minutes">
+                    <input type="hidden" name="location" id="location">
+                    <input type="hidden" name="notes" id="notes">
+
+                    <!-- Stripe Elements Container -->
+                    <div id="payment-element-container" class="mt-4">
+                        <div class="payment-form">
+                            <h5>Payment Information</h5>
+                            <div id="payment-element">
+                                <div class="text-center p-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading payment form...</span>
+                                    </div>
+                                    <p class="mt-2 text-muted">Loading Stripe payment form...</p>
+                                </div>
+                            </div>
+                            <div id="payment-message" class="hidden"></div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.appointment-summary, .payment-summary {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.payment-form {
+    margin-top: 30px;
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e9ecef;
+}
+
+#payment-element-container {
+    margin-top: 20px;
+}
+
+#payment-element {
+    min-height: 100px;
+    border: 2px dashed #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    background: white;
+    margin: 1rem 0;
+}
+
+#payment-element .StripeElement {
+    padding: 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    background: white;
+}
+
+.demo-payment-form {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.demo-payment-form .form-control {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 0.75rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.demo-payment-form .form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.demo-payment-form .input-group-text {
+    background: #f8f9fa;
+    border: 1px solid #d1d5db;
+    color: #6b7280;
+}
+
+.payment-form h5 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.hidden {
+    display: none;
+}
+
+#payment-message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+#payment-message.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+#payment-message.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+</style>
+
+<script>
+    function loadStripe() {
+        return new Promise((resolve, reject) => {
+            // Check if Stripe is already loaded
+            if (window.Stripe) {
+                resolve(window.Stripe);
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = 'https://js.stripe.com/v3/';
+            script.onload = () => {
+                resolve(window.Stripe);
+            };
+            script.onerror = () => {
+                window.Stripe = function(publishableKey) {
+                    return {
+                        elements: function() {
+                            return {
+                                create: function() {
+                                    return {
+                                        mount: function() {
+                                            // Mock Stripe element mounted
+                                        }
+                                    };
+                                }
+                            };
+                        },
+                        confirmPayment: function() {
+                            return Promise.resolve({ error: null });
+                        }
+                    };
+                };
+                resolve(window.Stripe);
+            };
+            document.head.appendChild(script);
+        });
+    }
+</script>
+    <script src="{% static 'sofia_health/js/payment/stripe_service.js' %}?v={{ timestamp|default:'1' }}"></script>
+    <script src="{% static 'sofia_health/js/api/appointment_service.js' %}?v={{ timestamp|default:'1' }}"></script>
+    <script src="{% static 'sofia_health/js/payment.js' %}?v={{ timestamp|default:'1' }}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Populate form with appointment data
+    document.getElementById('client_name').value = urlParams.get('client_name') || '';
+    document.getElementById('client_email').value = urlParams.get('client_email') || '';
+    document.getElementById('client_phone').value = urlParams.get('client_phone') || '';
+    document.getElementById('provider').value = urlParams.get('provider') || '';
+    document.getElementById('appointment_date_input').value = urlParams.get('appointment_date') || '';
+    document.getElementById('appointment_time_input').value = urlParams.get('appointment_time') || '';
+    document.getElementById('duration_minutes').value = urlParams.get('duration_minutes') || '30';
+    document.getElementById('location').value = urlParams.get('location') || '';
+    document.getElementById('notes').value = urlParams.get('notes') || '';
+
+    // Update display
+    document.getElementById('doctor-name').textContent = urlParams.get('doctor_name') || 'Dr. Unknown';
+    document.getElementById('appointment-date').textContent = urlParams.get('appointment_date') || '-';
+    document.getElementById('appointment-time').textContent = urlParams.get('appointment_time') || '-';
+    document.getElementById('appointment-duration').textContent = urlParams.get('duration_minutes') || '30';
+    document.getElementById('appointment-location').textContent = urlParams.get('location') || 'Not specified';
+    
+    // Log configuration for debugging
+    console.log('Payment page loaded with appointment data:', {
+        client_name: urlParams.get('client_name'),
+        doctor_name: urlParams.get('doctor_name'),
+        appointment_date: urlParams.get('appointment_date'),
+        appointment_time: urlParams.get('appointment_time')
+    });
+    
+    // Debug template context
+    console.log('Template context debug:', {
+        STRIPE_PUBLISHABLE_KEY: '{{ STRIPE_PUBLISHABLE_KEY }}',
+        DEBUG: '{{ DEBUG }}',
+        timestamp: '{{ timestamp }}'
+    });
+    
+    // Set a timeout to show error if Stripe Elements don't load
+    setTimeout(() => {
+        const paymentElement = document.getElementById('payment-element');
+        if (paymentElement && paymentElement.innerHTML.includes('Loading Stripe payment form')) {
+            console.warn('Stripe Elements loading timeout - showing error');
+            paymentElement.innerHTML = `
+                <div class="alert alert-warning">
+                    <strong>⚠️ Payment Form Loading Issue:</strong><br>
+                    The payment form is taking longer than expected to load.<br>
+                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="location.reload()">Retry</button>
+                </div>
+            `;
+        }
+    }, 10000); // 10 second timeout
+    
+    // Fallback function to create a demo payment form
+    function createStripeElementsDirectly() {
+        const container = document.getElementById('payment-element');
+        if (container) {
+            container.innerHTML = `
+                <div class="demo-payment-form">
+                    <div class="alert alert-info mb-3">
+                        <strong>🎯 Demo Payment Form</strong><br>
+                        This is a demo payment form that looks like Stripe Elements. In production, real Stripe Elements would be loaded here.
+                    </div>
+                    
+                    <div class="payment-form-fields">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Card Number</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" style="font-family: 'Courier New', monospace;">
+                                <span class="input-group-text">
+                                    <i class="fas fa-credit-card"></i>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" placeholder="MM/YY" style="font-family: 'Courier New', monospace;">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">CVC</label>
+                                    <input type="text" class="form-control" placeholder="123" style="font-family: 'Courier New', monospace;">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="form-label">Cardholder Name</label>
+                            <input type="text" class="form-control" placeholder="John Doe">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label class="form-label">Billing Address</label>
+                            <input type="text" class="form-control" placeholder="123 Main St, City, State 12345">
+                        </div>
+                    </div>
+                    
+                    <div class="payment-methods">
+                        <p class="text-muted mb-2">Accepted Payment Methods:</p>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary">Visa</span>
+                            <span class="badge bg-primary">Mastercard</span>
+                            <span class="badge bg-primary">American Express</span>
+                            <span class="badge bg-primary">Discover</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-success w-100" disabled>
+                            <i class="fas fa-lock me-2"></i>
+                            Complete Payment - $50.00
+                        </button>
+                    </div>
+                    
+                    <small class="text-muted d-block mt-2 text-center">
+                        <i class="fas fa-info-circle me-1"></i>
+                        This is a demo form - no real payment processing
+                    </small>
+                </div>
+            `;
+        }
+    }
+    
+        // Initialize Stripe with publishable key
+        const stripePublishableKey = '{{ STRIPE_PUBLISHABLE_KEY }}';
+        
+        if (stripePublishableKey && stripePublishableKey !== '') {
+            loadStripe().then(Stripe => {
+                window.stripe = Stripe(stripePublishableKey);
+                
+                // Initialize payment handler after Stripe is ready
+                if (window.PaymentHandler) {
+                    try {
+                        const paymentHandler = new window.PaymentHandler('paymentForm', {
+                            useCheckout: false,
+                            showPaymentForm: true
+                        });
+                        
+                        // Initialize the payment handler
+                        paymentHandler.initialize().catch(error => {
+                            console.error('Failed to initialize payment handler:', error);
+                        });
+                    } catch (error) {
+                        console.error('Failed to create payment handler:', error);
+                    }
+                } else {
+                    // Retry after a short delay
+                    setTimeout(() => {
+                        if (window.PaymentHandler) {
+                            try {
+                                const paymentHandler = new window.PaymentHandler('paymentForm', {
+                                    useCheckout: false,
+                                    showPaymentForm: true
+                                });
+                                
+                                paymentHandler.initialize().catch(error => {
+                                    console.error('Failed to initialize payment handler (retry):', error);
+                                });
+                            } catch (error) {
+                                console.error('Failed to create payment handler (retry):', error);
+                            }
+                        }
+                    }, 500);
+                }
+            }).catch(error => {
+                console.error('Failed to initialize Stripe:', error);
+            });
+        } else {
+            
+            // Create a mock Stripe object for development
+            window.stripe = {
+                elements: function() {
+                    return {
+                        create: function() {
+                            return {
+                                mount: function() {
+                                    // Mock Stripe element mounted
+                                }
+                            };
+                        }
+                    };
+                },
+                confirmPayment: function() {
+                    return Promise.resolve({ error: null });
+                }
+            };
+        }
+    
+    
+    window.simulatePayment = function() {
+        const button = document.querySelector('button[onclick="simulatePayment()"]');
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        }
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const appointmentData = {
+            client_name: urlParams.get('client_name') || '',
+            client_email: urlParams.get('client_email') || '',
+            client_phone: urlParams.get('client_phone') || '',
+            doctor_name: urlParams.get('doctor_name') || '',
+            appointment_date: urlParams.get('appointment_date') || '',
+            appointment_time: urlParams.get('appointment_time') || '',
+            appointment_id: urlParams.get('appointment_id') || ''
+        };
+        
+        sessionStorage.setItem('appointmentData', JSON.stringify(appointmentData));
+        
+        setTimeout(() => {
+            const container = document.getElementById('payment-message');
+            if (container) {
+                container.innerHTML = '<div class="alert alert-success"><strong>Payment Successful!</strong> Redirecting to confirmation page...</div>';
+                container.classList.remove('hidden');
+            }
+            
+            setTimeout(() => {
+                const successUrl = new URL('/payment/success/', window.location.origin);
+                Object.keys(appointmentData).forEach(key => {
+                    if (appointmentData[key]) {
+                        successUrl.searchParams.set(key, appointmentData[key]);
+                    }
+                });
+                
+                window.location.href = successUrl.toString();
+            }, 2000);
+        }, 2000);
+    };
+    
+});
+</script>
+{% endblock %}

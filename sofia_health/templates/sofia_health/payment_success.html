@@ -1,0 +1,93 @@
+{% extends 'sofia_health/base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful - Sofia Health{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                </div>
+                
+                <h2 class="text-success mb-3">Payment Successful!</h2>
+                <p class="lead">Your appointment has been confirmed and payment has been processed.</p>
+                
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Appointment Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Client:</strong> <span id="client-name">{{ url_params.client_name|default:"Loading..." }}</span></p>
+                                <p><strong>Email:</strong> <span id="client-email">{{ url_params.client_email|default:"Loading..." }}</span></p>
+                                <p><strong>Phone:</strong> <span id="client-phone">{{ url_params.client_phone|default:"Loading..." }}</span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Doctor:</strong> <span id="doctor-name">{{ url_params.doctor_name|default:"Loading..." }}</span></p>
+                                <p><strong>Date:</strong> <span id="appointment-date">{{ url_params.appointment_date|default:"Loading..." }}</span></p>
+                                <p><strong>Time:</strong> <span id="appointment-time">{{ url_params.appointment_time|default:"Loading..." }}</span></p>
+                            </div>
+                        </div>
+                        <hr>
+                        <p class="mb-0"><strong>Amount Paid:</strong> $50.00</p>
+                        
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="/" class="btn btn-primary me-2">Back to Home</a>
+                    <a href="/book-appointment/" class="btn btn-outline-primary">Book Another Appointment</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    const clientName = urlParams.get('client_name') || '-';
+    const clientEmail = urlParams.get('client_email') || '-';
+    const clientPhone = urlParams.get('client_phone') || '-';
+    const doctorName = urlParams.get('doctor_name') || '-';
+    const appointmentDate = urlParams.get('appointment_date') || '-';
+    const appointmentTime = urlParams.get('appointment_time') || '-';
+    
+    const updateField = (id, value) => {
+        const element = document.getElementById(id);
+        if (element && (element.textContent === 'Loading...' || element.textContent === '-')) {
+            element.textContent = value;
+        }
+    };
+    
+    updateField('client-name', clientName);
+    updateField('client-email', clientEmail);
+    updateField('client-phone', clientPhone);
+    updateField('doctor-name', doctorName);
+    updateField('appointment-date', appointmentDate);
+    updateField('appointment-time', appointmentTime);
+    
+    if (clientName === '-') {
+        const storedData = sessionStorage.getItem('appointmentData');
+        if (storedData) {
+            try {
+                const data = JSON.parse(storedData);
+                
+                updateField('client-name', data.client_name || '-');
+                updateField('client-email', data.client_email || '-');
+                updateField('client-phone', data.client_phone || '-');
+                updateField('doctor-name', data.doctor_name || '-');
+                updateField('appointment-date', data.appointment_date || '-');
+                updateField('appointment-time', data.appointment_time || '-');
+            } catch (e) {
+                console.error('Error parsing stored data:', e);
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

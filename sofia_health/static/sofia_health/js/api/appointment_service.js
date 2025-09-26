@@ -1,14 +1,8 @@
-/**
- * Appointment Service - Single Responsibility: Handle all appointment-related API calls
- */
 class AppointmentService {
     constructor() {
         this.baseURL = '/api';
     }
 
-    /**
-     * Make HTTP request with error handling
-     */
     async makeRequest(endpoint, options = {}) {
         try {
             const response = await fetch(`${this.baseURL}${endpoint}`, {
@@ -41,9 +35,6 @@ class AppointmentService {
         }
     }
 
-    /**
-     * Get CSRF token from cookies
-     */
     getCSRFToken() {
         const name = 'csrftoken';
         let cookieValue = null;
@@ -60,9 +51,6 @@ class AppointmentService {
         return cookieValue;
     }
 
-    /**
-     * Book an appointment
-     */
     async bookAppointment(appointmentData) {
         return await this.makeRequest('/appointments/book/', {
             method: 'POST',
@@ -70,18 +58,57 @@ class AppointmentService {
         });
     }
 
-    /**
-     * Get available providers
-     */
     async getProviders() {
         return await this.makeRequest('/providers/');
     }
 
+
+    async createPayment(paymentData) {
+        return await this.makeRequest('/payments/create/', {
+            method: 'POST',
+            body: JSON.stringify(paymentData)
+        });
+    }
+
+    async createPaymentIntent(paymentData) {
+        return await this.makeRequest('/payments/create-intent/', {
+            method: 'POST',
+            body: JSON.stringify(paymentData)
+        });
+    }
+
     /**
-     * Get available time slots for a provider on a specific date
+     * Get payment status
      */
-    async getTimeSlots(providerId, date) {
-        return await this.makeRequest(`/time-slots/?provider_id=${providerId}&date=${date}`);
+    async getPaymentStatus(paymentId) {
+        return await this.makeRequest(`/payments/${paymentId}/status/`);
+    }
+
+    /**
+     * Confirm a payment
+     */
+    async confirmPayment(paymentData) {
+        return await this.makeRequest('/payments/confirm/', {
+            method: 'POST',
+            body: JSON.stringify(paymentData)
+        });
+    }
+
+    /**
+     * Create a refund
+     */
+    async createRefund(refundData) {
+        return await this.makeRequest('/payments/refund/', {
+            method: 'POST',
+            body: JSON.stringify(refundData)
+        });
+    }
+
+    /**
+     * Get payment configuration
+     */
+    async getPaymentConfig() {
+        return await this.makeRequest('/payments/config/');
     }
 }
 

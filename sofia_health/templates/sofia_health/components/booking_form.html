@@ -7,6 +7,7 @@
     {% endif %}
     
     <form id="{{ form_id }}" class="api-booking-form">
+        {% csrf_token %}
         
         <div class="row">
             <div class="col-md-6 mb-3">
@@ -123,6 +124,6 @@
     {% endfor %}
 {% endif %}
 
-<script src="{% static 'sofia_health/js/validation.js' %}"></script>
-<script src="{% static 'sofia_health/js/api/appointment_service.js' %}"></script>
-<script src="{% static 'sofia_health/js/api/form_handler.js' %}"></script>
+<script src="{% static 'sofia_health/js/validation.js' %}?v=3"></script>
+<script src="{% static 'sofia_health/js/api/appointment_service.js' %}?v=3"></script>
+<script src="{% static 'sofia_health/js/appointment.js' %}?v=3"></script>

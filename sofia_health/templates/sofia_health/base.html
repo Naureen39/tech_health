@@ -40,5 +40,41 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- CSRF Token for AJAX requests -->
+    <script>
+        // Get CSRF token from cookies
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Set CSRF token for all AJAX requests
+        const csrftoken = getCookie('csrftoken');
+        if (csrftoken) {
+            // Set default headers for fetch requests
+            const originalFetch = window.fetch;
+            window.fetch = function(...args) {
+                if (args[1] && args[1].headers) {
+                    args[1].headers['X-CSRFToken'] = csrftoken;
+                } else if (args[1]) {
+                    args[1].headers = { 'X-CSRFToken': csrftoken };
+                } else {
+                    args[1] = { headers: { 'X-CSRFToken': csrftoken } };
+                }
+                return originalFetch.apply(this, args);
+            };
+        }
+    </script>
 </body>
 </html>

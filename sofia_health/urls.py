@@ -22,6 +22,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('book-appointment/', views.book_appointment, name='book-appointment'),
+    path('payment/', views.payment, name='payment'),
+    path('payment/success/', views.payment_success, name='payment_success'),
     
     # API endpoints
     path('api/', include('sofia_health.api.urls')),
