@@ -70,5 +70,3 @@ Honestly, if we hit thousands of bookings per day, the current setup would proba
 
 I focus on translating technical work into business impact and always provide clear options with trade-offs. For progress updates, I explain the "why" behind what I'm building - instead of "implementing Redis caching," I say "we're making the booking page load 3x faster so customers don't abandon their appointments." When there are blockers, I present the business risk first, then offer 2-3 concrete solutions with realistic timelines and costs. For example: "Our payment system is failing for international customers, which could cost us 15% of revenue. Option A: Fix the current integration in 2 days (free but might break again). Option B: Switch to Stripe's international solution in 1 week ($300 setup but more reliable). Option C: Build a custom solution in 3 weeks ($2000 but gives us full control. What's your priority - speed, cost, or reliability?" I'm transparent about what I know versus what needs research, and I always follow up with next steps.
 
-
-# tech_health
